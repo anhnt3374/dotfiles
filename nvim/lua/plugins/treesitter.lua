@@ -11,7 +11,11 @@ return {
     lazy = false,
     build = ":TSUpdate",
     config = function()
-        require("nvim-treesitter").install(parsers)
+        local task = require("nvim-treesitter").install(parsers)
+        -- install.sh chờ biên dịch xong rồi mới thoát.
+        if vim.env.DOTFILES_INSTALL then
+            task:wait(600000)
+        end
 
         vim.api.nvim_create_autocmd("FileType", {
             group = vim.api.nvim_create_augroup("config_treesitter", { clear = true }),

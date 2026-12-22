@@ -1,0 +1,23 @@
+{
+    "name": "Claude Dark",
+    "background": "#1f1e1d",
+    "foreground": "#e8e6dc",
+    "cursorColor": "#d97757",
+    "selectionBackground": "#233d56",
+    "black": "#141413",
+    "brightBlack": "#9c9a92",
+    "red": "#e66767",
+    "brightRed": "#f19191",
+    "green": "#a9d267",
+    "brightGreen": "#c3e08f",
+    "yellow": "#f9c868",
+    "brightYellow": "#fbd993",
+    "blue": "#6da7ec",
+    "brightBlue": "#94bff2",
+    "purple": "#b0a7f2",
+    "brightPurple": "#c8c1f7",
+    "cyan": "#7ad7b4",
+    "brightCyan": "#9fe2c9",
+    "white": "#e8e6dc",
+    "brightWhite": "#faf9f5"
+}

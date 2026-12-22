@@ -10,34 +10,43 @@ cd ~/dotfiles
 ./install.sh                  # hoặc: ./install.sh --claude-hooks
 ```
 
-`install.sh` làm ba việc:
+Dùng cho Ubuntu, Pop!_OS, Debian, kể cả trong WSL. Clone vào thư mục nào cũng được. Lần đầu mất vài phút và có hỏi mật khẩu sudo. Xong thì mở terminal mới và gõ `tmux`.
 
-1. Tạo symlink từ `$HOME` vào repo. File cũ được chuyển vào `~/.dotfiles-backup/<thời gian>/`, không bị xóa.
-2. Tải plugin zsh vào `~/.local/share/zsh/`.
-3. Liệt kê chương trình còn thiếu hoặc quá cũ. Script không tự cài các chương trình này.
+`install.sh` làm các việc sau:
 
-Thêm `--claude-hooks` nếu dùng Claude Code và muốn tab tmux hiện trạng thái của nó. Lệnh này thêm hook vào `~/.claude/settings.json` và giữ nguyên các cấu hình khác. Cần có `jq`.
+1. Cài chương trình còn thiếu hoặc quá cũ (bảng dưới) và đặt zsh làm shell mặc định.
+2. Tạo symlink từ `$HOME` vào repo. File cũ được chuyển vào `~/.dotfiles-backup/<thời gian>/`, không bị xóa.
+3. Tải plugin zsh, plugin Neovim và biên dịch sẵn parser tô màu cú pháp.
 
-Script chạy lại nhiều lần được. Repo phải nằm yên sau khi cài; nếu chuyển chỗ thì chạy lại `install.sh`.
-
-Sau khi cài:
-
-- Đặt zsh làm shell mặc định: `chsh -s "$(command -v zsh)"`, rồi đăng nhập lại.
-- Mở `nvim` lần đầu và chờ plugin, parser tải xong.
-
-### Cần có sẵn
-
-| Chương trình | Ghi chú |
+| Tùy chọn | Việc |
 |---|---|
-| git, curl, trình biên dịch C | tải plugin, biên dịch parser |
-| zsh | đã kiểm tra với 5.9 |
-| tmux | đã kiểm tra với 3.4 |
-| Neovim ≥ 0.12 | bản trong kho của distro thường cũ hơn |
-| tree-sitter-cli ≥ 0.26.1 | không cài qua npm |
-| Alacritty | đã kiểm tra với 0.17 |
-| [JetBrainsMono Nerd Font](https://www.nerdfonts.com) | thiếu thì icon bị vỡ |
-| fzf ≥ 0.48 | cho `Ctrl-R`; bản cũ hơn thì `Ctrl-R` là tìm kiếm thường của zsh |
-| `wl-clipboard` hoặc `xclip` | tùy chọn, để Neovim chép ra clipboard khi ở ngoài tmux |
+| `--claude-hooks` | cho tab tmux hiện trạng thái Claude Code: thêm hook vào `~/.claude/settings.json`, giữ nguyên cấu hình khác |
+| `--link-only` | chỉ làm symlink và plugin zsh, không cài chương trình, không cần sudo |
+
+Script chạy lại nhiều lần được. Nếu chuyển repo sang chỗ khác sau khi cài thì chạy lại `install.sh`.
+
+| Chương trình | Nguồn |
+|---|---|
+| zsh, tmux, git, curl, jq, trình biên dịch C | `apt` |
+| Neovim 0.12.6 | bản chính thức, vào `~/.local/opt`; chỉ tải khi máy chưa có bản ≥ 0.12 |
+| tree-sitter 0.27.2, fzf 0.76.0 | bản chính thức, vào `~/.local/bin` |
+| Alacritty, font JetBrainsMono Nerd Font | chỉ cài trên Linux thường, WSL thì xem bên dưới |
+
+Các bản tải trực tiếp được ghim phiên bản và kiểm tra sha256 ở đầu `install.sh`.
+
+### WSL
+
+`install.sh` lo toàn bộ phần bên trong WSL. Font và màu nền thuộc về terminal trên Windows nên phải làm tay một lần:
+
+1. Cài font, trong PowerShell: `winget install DEVCOM.JetBrainsMonoNerdFont`
+2. Windows Terminal: mở Settings → *Open JSON file*, chép nội dung [`windows/claude-dark.json`](windows/claude-dark.json) vào danh sách `"schemes"`.
+3. Settings → profile Ubuntu → *Appearance*: chọn color scheme **Claude Dark**, font **JetBrainsMono Nerd Font**.
+
+Nếu dùng Alacritty trên Windows thì thay bước 2 và 3 bằng cách chép `alacritty/alacritty.toml` vào `%APPDATA%\alacritty\`.
+
+Trong Neovim, `y` chép thẳng ra clipboard Windows. Dán từ Windows vào thì dùng `Ctrl-Shift-V`.
+
+Nên để code trong ổ của Linux (`~/...`), vì git và diffview chạy chậm trên `/mnt/c`.
 
 ## Chức năng
 
@@ -117,13 +126,13 @@ Một số trình cài đặt tự ghi thêm vào `~/.zshrc`, tức là vào rep
 Vì là symlink nên sửa config ở `$HOME` cũng là sửa trong repo:
 
 ```sh
-cd ~/dotfiles
+cd ~/dotfiles                 # thư mục chứa repo
 git diff                      # xem đã đổi gì
 git commit -am "..."          # lưu lại
 git pull && ./install.sh      # lấy bản mới trên máy khác
 ```
 
-`nvim/lazy-lock.json` ghi phiên bản plugin Neovim. Lần cài đầu có thể đổi dòng `lazy.nvim` trong file này; bỏ thay đổi đó bằng `git checkout nvim/lazy-lock.json`.
+`nvim/lazy-lock.json` ghi phiên bản plugin Neovim, để máy nào cũng dùng cùng một bản.
 
 ## Gỡ
 
