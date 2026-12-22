@@ -163,7 +163,7 @@ Dấu xong tự mất khi mở tab đó ra xem. Lệnh chạy dưới 5 giây th
 
 ### Alacritty (`alacritty/`)
 
-Bảng màu Claude, font JetBrainsMono Nerd Font cỡ 12, không viền cửa sổ. `Ctrl-+` / `Ctrl--` / `Ctrl-0` chỉnh cỡ chữ, `F11` toàn màn hình.
+Bảng màu Claude, font JetBrainsMono Nerd Font cỡ 12, không viền cửa sổ. `Ctrl-+` / `Ctrl--` / `Ctrl-0` chỉnh cỡ chữ, `F11` toàn màn hình, `Ctrl-Shift-M` thu nhỏ cửa sổ, `Ctrl-Shift-Q` đóng Alacritty.
 
 ## Phần riêng của từng máy
 

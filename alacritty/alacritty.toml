@@ -99,4 +99,6 @@ bindings = [
     { key = "Minus", mods = "Control", action = "DecreaseFontSize" },
     { key = "Key0", mods = "Control", action = "ResetFontSize" },
     { key = "F11", action = "ToggleFullscreen" },
+    { key = "M", mods = "Control|Shift", action = "Minimize" },
+    { key = "Q", mods = "Control|Shift", action = "Quit" },
 ]
