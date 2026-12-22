@@ -2,19 +2,81 @@
 
 Config terminal cho Linux: **Neovim, tmux, Alacritty, zsh**, dùng chung một bảng màu tối theo phong cách Claude.
 
-## Cài đặt
+## Cài gì ở đâu
 
-```sh
-git clone <url-repo> ~/dotfiles
-cd ~/dotfiles
-./install.sh                  # hoặc: ./install.sh --claude-hooks
+| Thứ cần có | WSL | Linux thường (Ubuntu, Pop!_OS, Debian) |
+|---|---|---|
+| zsh, tmux, git, curl, jq, trình biên dịch C | `install.sh` cài trong WSL | `install.sh` |
+| Neovim 0.12.6, tree-sitter, fzf | `install.sh` cài trong WSL | `install.sh` |
+| Plugin zsh, plugin và parser Neovim | `install.sh` cài trong WSL | `install.sh` |
+| Font JetBrainsMono Nerd Font | **tự cài trên Windows** | `install.sh` |
+| Terminal | Windows Terminal, **tự chọn màu và font** | `install.sh` cài Alacritty |
+| Mật khẩu, alias, PATH riêng | **tự tạo** `~/.zshrc.local` trong WSL | **tự tạo** `~/.zshrc.local` |
+
+## Cài trên WSL
+
+### Bước 1: trên Windows
+
+Mở PowerShell:
+
+```powershell
+wsl --install -d Ubuntu-24.04                  # bỏ qua nếu đã có WSL
+winget install DEVCOM.JetBrainsMonoNerdFont    # font, thiếu thì icon bị vỡ
 ```
 
-Dùng cho Ubuntu, Pop!_OS, Debian, kể cả trong WSL. Clone vào thư mục nào cũng được. Lần đầu mất vài phút và có hỏi mật khẩu sudo. Xong thì mở terminal mới và gõ `tmux`.
+### Bước 2: trong WSL
 
-`install.sh` làm các việc sau:
+Mở Ubuntu:
 
-1. Cài chương trình còn thiếu hoặc quá cũ (bảng dưới) và đặt zsh làm shell mặc định.
+```sh
+sudo apt update && sudo apt install -y git     # bỏ qua nếu đã có git
+git clone <url-repo> ~/dotfiles
+~/dotfiles/install.sh                          # thêm --claude-hooks nếu dùng Claude Code
+```
+
+Lần đầu mất vài phút và có hỏi mật khẩu sudo.
+
+### Bước 3: màu và font trong Windows Terminal
+
+1. Settings → *Open JSON file*: chép nội dung [`windows/claude-dark.json`](windows/claude-dark.json) vào trong danh sách `"schemes": [ ]`, rồi lưu lại.
+2. Settings → profile Ubuntu → *Appearance*: chọn color scheme **Claude Dark** và font **JetBrainsMono Nerd Font**. Không thấy font thì tắt hẳn Windows Terminal rồi mở lại.
+
+### Bước 4: mở lại Ubuntu và gõ `tmux`
+
+Lưu ý khi dùng WSL:
+
+- Trong Neovim, `y` chép thẳng ra clipboard Windows. Dán từ Windows vào thì dùng `Ctrl-Shift-V`.
+- Nên để code trong ổ của Linux (`~/...`), vì git và diffview chạy chậm trên `/mnt/c`.
+
+## Cài trên Linux thường
+
+```sh
+sudo apt update && sudo apt install -y git     # bỏ qua nếu đã có git
+git clone <url-repo> ~/dotfiles
+~/dotfiles/install.sh                          # thêm --claude-hooks nếu dùng Claude Code
+```
+
+Đăng xuất rồi đăng nhập lại để zsh thành shell mặc định, mở Alacritty và gõ `tmux`.
+
+## Kiểm tra sau khi cài
+
+```sh
+nvim --version | head -1      # NVIM v0.12.6 (hoặc bản mới hơn đã có sẵn trên máy)
+tmux -V                       # 3.2a trở lên
+echo $SHELL                   # kết thúc bằng /zsh
+```
+
+| Gặp phải | Cách xử lý |
+|---|---|
+| Icon thành ô vuông | terminal chưa chọn font JetBrainsMono Nerd Font |
+| Vẫn vào bash | đóng hết cửa sổ rồi mở lại; trên WSL chạy `wsl --shutdown` trong PowerShell |
+| Lỗi ở bước plugin Neovim | xem `~/.cache/dotfiles-nvim.log`, rồi chạy lại `install.sh` |
+| Tab tmux không hiện lệnh đang chạy | pane đó mở từ trước khi cài; mở pane mới |
+| Muốn xem script còn thấy thiếu gì | chạy lại `install.sh`, xem mục "Kiểm tra" ở cuối |
+
+## `install.sh` làm gì
+
+1. Cài chương trình còn thiếu hoặc quá cũ và đặt zsh làm shell mặc định. Neovim, tree-sitter, fzf là bản chính thức, đặt trong `~/.local`; phiên bản và sha256 được ghim ở đầu script. Máy đã có Neovim từ 0.12 thì giữ nguyên.
 2. Tạo symlink từ `$HOME` vào repo. File cũ được chuyển vào `~/.dotfiles-backup/<thời gian>/`, không bị xóa.
 3. Tải plugin zsh, plugin Neovim và biên dịch sẵn parser tô màu cú pháp.
 
@@ -23,30 +85,15 @@ Dùng cho Ubuntu, Pop!_OS, Debian, kể cả trong WSL. Clone vào thư mục n�
 | `--claude-hooks` | cho tab tmux hiện trạng thái Claude Code: thêm hook vào `~/.claude/settings.json`, giữ nguyên cấu hình khác |
 | `--link-only` | chỉ làm symlink và plugin zsh, không cài chương trình, không cần sudo |
 
-Script chạy lại nhiều lần được. Nếu chuyển repo sang chỗ khác sau khi cài thì chạy lại `install.sh`.
+Clone vào thư mục nào cũng được, và script chạy lại nhiều lần được. Nếu chuyển repo sang chỗ khác sau khi cài thì chạy lại `install.sh`.
 
-| Chương trình | Nguồn |
+| File trong repo | Symlink ở |
 |---|---|
-| zsh, tmux, git, curl, jq, trình biên dịch C | `apt` |
-| Neovim 0.12.6 | bản chính thức, vào `~/.local/opt`; chỉ tải khi máy chưa có bản ≥ 0.12 |
-| tree-sitter 0.27.2, fzf 0.76.0 | bản chính thức, vào `~/.local/bin` |
-| Alacritty, font JetBrainsMono Nerd Font | chỉ cài trên Linux thường, WSL thì xem bên dưới |
-
-Các bản tải trực tiếp được ghim phiên bản và kiểm tra sha256 ở đầu `install.sh`.
-
-### WSL
-
-`install.sh` lo toàn bộ phần bên trong WSL. Font và màu nền thuộc về terminal trên Windows nên phải làm tay một lần:
-
-1. Cài font, trong PowerShell: `winget install DEVCOM.JetBrainsMonoNerdFont`
-2. Windows Terminal: mở Settings → *Open JSON file*, chép nội dung [`windows/claude-dark.json`](windows/claude-dark.json) vào danh sách `"schemes"`.
-3. Settings → profile Ubuntu → *Appearance*: chọn color scheme **Claude Dark**, font **JetBrainsMono Nerd Font**.
-
-Nếu dùng Alacritty trên Windows thì thay bước 2 và 3 bằng cách chép `alacritty/alacritty.toml` vào `%APPDATA%\alacritty\`.
-
-Trong Neovim, `y` chép thẳng ra clipboard Windows. Dán từ Windows vào thì dùng `Ctrl-Shift-V`.
-
-Nên để code trong ổ của Linux (`~/...`), vì git và diffview chạy chậm trên `/mnt/c`.
+| `nvim/` | `~/.config/nvim` |
+| `tmux/tmux.conf` | `~/.tmux.conf` |
+| `tmux/status.zsh`, `tmux/agent-state` | `~/.config/tmux/` |
+| `zsh/zshrc`, `zsh/p10k.zsh` | `~/.zshrc`, `~/.p10k.zsh` |
+| `alacritty/alacritty.toml` | `~/.config/alacritty/alacritty.toml` (không tạo trên WSL) |
 
 ## Chức năng
 
@@ -133,6 +180,16 @@ git pull && ./install.sh      # lấy bản mới trên máy khác
 ```
 
 `nvim/lazy-lock.json` ghi phiên bản plugin Neovim, để máy nào cũng dùng cùng một bản.
+
+### Đưa repo lên GitHub lần đầu
+
+Tạo một repo trống trên GitHub, rồi:
+
+```sh
+cd ~/dotfiles
+git remote add origin <url-repo>
+git push -u origin main
+```
 
 ## Gỡ
 
