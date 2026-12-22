@@ -1,0 +1,18 @@
+#!/bin/sh
+# Ghi trạng thái agent vào pane tmux. Được gọi từ hooks trong ~/.claude/settings.json.
+# Dùng: agent-state work|wait|done|fail|idle   hoặc   agent-state seen <window_id>
+[ -n "$TMUX" ] || exit 0
+if [ "$1" = seen ]; then
+    # Đã mở tab ra xem: xóa dấu "xong". Agent còn mở thì về trạng thái nghỉ.
+    tmux list-panes -t "$2" -F '#{pane_id} #{@st}' | while read -r pane st; do
+        case $st in
+            ok|fail) tmux set -pu -t "$pane" @st ;;
+            done|afail) tmux set -p -t "$pane" @st idle ;;
+        esac
+    done
+    exit 0
+fi
+[ -n "$TMUX_PANE" ] || exit 0
+st=$1; [ "$st" = fail ] && st=afail
+tmux set -p -t "$TMUX_PANE" @st "$st" \; set -p -t "$TMUX_PANE" @cmd claude 2>/dev/null
+exit 0

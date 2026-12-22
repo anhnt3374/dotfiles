@@ -1,0 +1,160 @@
+# Created by newuser for 5.9
+# =========================================================
+# POWERLEVEL10K INSTANT PROMPT
+# =========================================================
+
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
+
+# =========================================================
+# PATH
+# =========================================================
+
+export PATH="$HOME/.local/bin:$PATH"
+
+
+# =========================================================
+# HISTORY
+# =========================================================
+
+HISTFILE="$HOME/.zsh_history"
+
+HISTSIZE=50000
+SAVEHIST=50000
+
+setopt APPEND_HISTORY
+setopt SHARE_HISTORY
+setopt HIST_IGNORE_DUPS
+setopt HIST_IGNORE_ALL_DUPS
+setopt HIST_SAVE_NO_DUPS
+setopt HIST_FIND_NO_DUPS
+setopt HIST_REDUCE_BLANKS
+
+
+# =========================================================
+# BASIC SHELL OPTIONS
+# =========================================================
+
+# cd chỉ bằng tên directory
+setopt AUTO_CD
+
+# sửa lỗi nhỏ khi cd
+setopt CORRECT
+
+# glob tốt hơn
+setopt EXTENDED_GLOB
+
+# comments trong interactive shell
+setopt INTERACTIVE_COMMENTS
+
+
+# =========================================================
+# COMPLETION
+# =========================================================
+
+fpath=(
+  "$HOME/.local/share/zsh/zsh-completions/src"
+  $fpath
+)
+
+autoload -Uz compinit
+compinit
+
+# Tab completion dễ dùng hơn
+zstyle ':completion:*' menu select
+
+# Không phân biệt hoa thường
+zstyle ':completion:*' matcher-list \
+  'm:{a-zA-Z}={A-Za-z}'
+
+# Màu cho completion
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+
+# =========================================================
+# KEY BINDINGS
+# =========================================================
+
+# Emacs-style keybindings
+bindkey -e
+
+# Ctrl + Left / Right
+bindkey '^[[1;5D' backward-word
+bindkey '^[[1;5C' forward-word
+
+# Home / End
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+
+
+# =========================================================
+# ALIASES
+# =========================================================
+
+alias ll='ls -lah'
+alias la='ls -A'
+alias l='ls -CF'
+
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+
+alias cls='clear'
+
+alias ssh='TERM=xterm ssh'
+
+# =========================================================
+# FZF
+# =========================================================
+
+if command -v fzf >/dev/null 2>&1; then
+
+  # Ctrl+R -> fuzzy history
+  source <(fzf --zsh 2>/dev/null)
+
+fi
+
+
+# =========================================================
+# POWERLEVEL10K
+# =========================================================
+
+source ~/.local/share/zsh/powerlevel10k/powerlevel10k.zsh-theme
+
+
+# =========================================================
+# AUTOSUGGESTIONS
+# =========================================================
+
+source ~/.local/share/zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#565f89'
+
+
+# =========================================================
+# SYNTAX HIGHLIGHTING
+#
+# Nên để cuối file
+# =========================================================
+
+source ~/.local/share/zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+
+# =========================================================
+# POWERLEVEL10K CONFIG
+# =========================================================
+
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+
+# Trạng thái lệnh / agent trên tab tmux
+source ~/.config/tmux/status.zsh
+
+# Phần riêng của từng máy (mật khẩu, PATH, alias nội bộ), không đưa vào repo
+[[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local

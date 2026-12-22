@@ -1,0 +1,6 @@
+{
+  "diffview.nvim": { "branch": "main", "commit": "8ff0bced00ec2b1f054f062e35aa83934d941693" },
+  "lazy.nvim": { "branch": "main", "commit": "306a05526ada86a7b30af95c5cc81ffba93fef97" },
+  "nvim-treesitter": { "branch": "main", "commit": "7691d6af4e970f33c80369e25bd151c62b21d04d" },
+  "nvim-web-devicons": { "branch": "master", "commit": "a4ae0b8c865d28e45eb364168ec0548cc54ab82b" }
+}

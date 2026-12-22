@@ -1,0 +1,102 @@
+
+# ==========================================
+# GENERAL
+# ==========================================
+
+[general]
+live_config_reload = true
+
+# ==========================================
+# WINDOW
+# ==========================================
+
+[window]
+padding = { x = 10, y = 8 }
+dynamic_padding = true
+decorations = "None"
+opacity = 1.0
+startup_mode = "Windowed"
+dynamic_title = true
+
+# ==========================================
+# FONT
+# ==========================================
+
+[font]
+normal = { family = "JetBrainsMono Nerd Font", style = "Regular" }
+bold = { family = "JetBrainsMono Nerd Font", style = "Bold" }
+italic = { family = "JetBrainsMono Nerd Font", style = "Italic" }
+size = 12.0
+
+# ==========================================
+# COLORS - CLAUDE DARK
+# ==========================================
+
+[colors.primary]
+background = "#1f1e1d"
+foreground = "#e8e6dc"
+
+[colors.cursor]
+text = "#141413"
+cursor = "#d97757"
+
+[colors.selection]
+text = "CellForeground"
+background = "#233d56"
+
+[colors.normal]
+black   = "#141413"
+red     = "#e66767"
+green   = "#a9d267"
+yellow  = "#f9c868"
+blue    = "#6da7ec"
+magenta = "#b0a7f2"
+cyan    = "#7ad7b4"
+white   = "#e8e6dc"
+
+[colors.bright]
+black   = "#9c9a92"
+red     = "#f19191"
+green   = "#c3e08f"
+yellow  = "#fbd993"
+blue    = "#94bff2"
+magenta = "#c8c1f7"
+cyan    = "#9fe2c9"
+white   = "#faf9f5"
+
+# ==========================================
+# CURSOR
+# ==========================================
+
+[cursor]
+style = { shape = "Block", blinking = "Off" }
+unfocused_hollow = true
+
+# ==========================================
+# SCROLLING
+# ==========================================
+
+[scrolling]
+history = 10000
+multiplier = 3
+
+# ==========================================
+# MOUSE
+# ==========================================
+
+[mouse]
+hide_when_typing = true
+
+# ==========================================
+# KEYBOARD
+# ==========================================
+
+[keyboard]
+bindings = [
+    { key = "C", mods = "Control|Shift", action = "Copy" },
+    { key = "V", mods = "Control|Shift", action = "Paste" },
+    { key = "Plus", mods = "Control", action = "IncreaseFontSize" },
+    { key = "Minus", mods = "Control", action = "DecreaseFontSize" },
+    { key = "Key0", mods = "Control", action = "ResetFontSize" },
+    { key = "F11", action = "ToggleFullscreen" },
+]
