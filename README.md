@@ -9,11 +9,12 @@ Config terminal cho Linux: **Neovim, tmux, Alacritty, zsh**, dùng chung một b
 | zsh, tmux, git, curl, jq, trình biên dịch C | `install.sh` cài trong WSL | `install.sh` |
 | Neovim 0.12.6, tree-sitter, fzf | `install.sh` cài trong WSL | `install.sh` |
 | Plugin zsh, plugin và parser Neovim | `install.sh` cài trong WSL | `install.sh` |
+| Alacritty | **tự cài trên Windows** | `install.sh` |
 | Font JetBrainsMono Nerd Font | **tự cài trên Windows** | `install.sh` |
-| Terminal | Windows Terminal, **tự chọn màu và font** | `install.sh` cài Alacritty |
+| Config Alacritty | `install.sh` chép sang Windows | `install.sh` tạo symlink |
 | Mật khẩu, alias, PATH riêng | **tự tạo** `~/.zshrc.local` trong WSL | **tự tạo** `~/.zshrc.local` |
 
-## Cài trên WSL
+## Cài trên WSL (Alacritty chạy bên Windows)
 
 ### Bước 1: trên Windows
 
@@ -21,6 +22,7 @@ Mở PowerShell:
 
 ```powershell
 wsl --install -d Ubuntu-24.04                  # bỏ qua nếu đã có WSL
+winget install Alacritty.Alacritty             # bỏ qua nếu đã có Alacritty
 winget install DEVCOM.JetBrainsMonoNerdFont    # font, thiếu thì icon bị vỡ
 ```
 
@@ -36,15 +38,20 @@ git clone <url-repo> ~/dotfiles
 
 Lần đầu mất vài phút và có hỏi mật khẩu sudo.
 
-### Bước 3: màu và font trong Windows Terminal
+### Bước 3: mở Alacritty và gõ `tmux`
 
-1. Settings → *Open JSON file*: chép nội dung [`windows/claude-dark.json`](windows/claude-dark.json) vào trong danh sách `"schemes": [ ]`, rồi lưu lại.
-2. Settings → profile Ubuntu → *Appearance*: chọn color scheme **Claude Dark** và font **JetBrainsMono Nerd Font**. Không thấy font thì tắt hẳn Windows Terminal rồi mở lại.
-
-### Bước 4: mở lại Ubuntu và gõ `tmux`
+Alacritty mở thẳng vào WSL, có sẵn màu và font. Đang mở sẵn thì tắt hẳn rồi mở lại.
 
 Lưu ý khi dùng WSL:
 
+- Config Alacritty bên Windows (`%APPDATA%\alacritty\alacritty.toml`) là **bản chép**, không phải symlink. Muốn đổi thì sửa `alacritty/alacritty.toml` trong repo rồi chạy `./install.sh --link-only`; sửa thẳng bên Windows sẽ bị ghi đè ở lần chạy sau (bản cũ được sao lưu trong `~/.dotfiles-backup/`).
+- Bản chép khác bản Linux hai chỗ: có viền cửa sổ, và tự chạy `wsl.exe` với distro đã chạy `install.sh`.
+- Nếu script không tìm được thư mục AppData: chép tay file đó sang `%APPDATA%\alacritty\`, thêm vào cuối:
+  ```toml
+  [terminal.shell]
+  program = "wsl.exe"
+  args = ["--cd", "~"]
+  ```
 - Trong Neovim, `y` chép thẳng ra clipboard Windows. Dán từ Windows vào thì dùng `Ctrl-Shift-V`.
 - Nên để code trong ổ của Linux (`~/...`), vì git và diffview chạy chậm trên `/mnt/c`.
 
@@ -68,7 +75,7 @@ echo $SHELL                   # kết thúc bằng /zsh
 
 | Gặp phải | Cách xử lý |
 |---|---|
-| Icon thành ô vuông | terminal chưa chọn font JetBrainsMono Nerd Font |
+| Icon thành ô vuông | máy chưa có font JetBrainsMono Nerd Font; trên WSL thì phải cài ở phía Windows, rồi mở lại Alacritty |
 | Vẫn vào bash | đóng hết cửa sổ rồi mở lại; trên WSL chạy `wsl --shutdown` trong PowerShell |
 | Lỗi ở bước plugin Neovim | xem `~/.cache/dotfiles-nvim.log`, rồi chạy lại `install.sh` |
 | Tab tmux không hiện lệnh đang chạy | pane đó mở từ trước khi cài; mở pane mới |
@@ -93,7 +100,7 @@ Clone vào thư mục nào cũng được, và script chạy lại nhiều lần
 | `tmux/tmux.conf` | `~/.tmux.conf` |
 | `tmux/status.zsh`, `tmux/agent-state` | `~/.config/tmux/` |
 | `zsh/zshrc`, `zsh/p10k.zsh` | `~/.zshrc`, `~/.p10k.zsh` |
-| `alacritty/alacritty.toml` | `~/.config/alacritty/alacritty.toml` (không tạo trên WSL) |
+| `alacritty/alacritty.toml` | `~/.config/alacritty/alacritty.toml` (WSL: chép sang `%APPDATA%\alacritty\`) |
 
 ## Chức năng
 
@@ -154,7 +161,7 @@ Dấu xong tự mất khi mở tab đó ra xem. Lệnh chạy dưới 5 giây th
 
 ### Alacritty (`alacritty/`)
 
-Bảng màu Claude, font JetBrainsMono Nerd Font cỡ 12, không viền cửa sổ. `Ctrl-+` / `Ctrl--` / `Ctrl-0` chỉnh cỡ chữ, `F11` toàn màn hình.
+Bảng màu Claude, font JetBrainsMono Nerd Font cỡ 12, không viền cửa sổ (trên Windows thì có viền). `Ctrl-+` / `Ctrl--` / `Ctrl-0` chỉnh cỡ chữ, `F11` toàn màn hình.
 
 ## Phần riêng của từng máy
 

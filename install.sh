@@ -135,6 +135,33 @@ if (( ! WSL )); then link alacritty/alacritty.toml .config/alacritty/alacritty.t
 link zsh/zshrc                .zshrc
 link zsh/p10k.zsh             .p10k.zsh
 
+if (( WSL )); then
+    # Alacritty chạy bên Windows nên không dùng symlink được: chép config sang,
+    # thêm phần mở thẳng vào WSL và giữ viền cửa sổ để còn kéo, đóng được.
+    echo "== Alacritty trên Windows"
+    cmd=$(command -v cmd.exe || echo /mnt/c/Windows/System32/cmd.exe)
+    appdata=$(cd /mnt/c 2>/dev/null && "$cmd" /c 'echo %APPDATA%' 2>/dev/null </dev/null | tr -d '\r') || appdata=
+    if [[ $appdata == ?:\\* ]]; then
+        dst="$(wslpath -u "$appdata")/alacritty/alacritty.toml"
+        new=$(sed 's/^decorations = .*/decorations = "Full"/' "$REPO/alacritty/alacritty.toml"
+              printf '\n# Mở thẳng vào WSL\n[terminal.shell]\nprogram = "wsl.exe"\nargs = ["-d", "%s", "--cd", "~"]\n' "$WSL_DISTRO_NAME")
+        if [[ -f $dst && $(<"$dst") == "$new" ]]; then
+            echo "  đã có    $dst"
+        else
+            if [[ -f $dst ]]; then
+                mkdir -p "$BACKUP/windows"
+                cp "$dst" "$BACKUP/windows/alacritty.toml"
+                echo "  sao lưu  $dst -> $BACKUP/windows/alacritty.toml"
+            fi
+            mkdir -p "$(dirname "$dst")"
+            printf '%s\n' "$new" > "$dst"
+            echo "  chép     $dst"
+        fi
+    else
+        echo "  không tìm được thư mục AppData, hãy chép tay theo README.md"
+    fi
+fi
+
 echo "== Plugin zsh"
 clone() {
     local dst="$HOME/.local/share/zsh/${1#*/}"
@@ -198,4 +225,4 @@ fi
 
 echo
 echo "Xong. Mở terminal mới rồi gõ: tmux"
-if (( WSL )); then echo "Còn font và màu ở phía Windows: xem mục WSL trong README.md."; fi
+if (( WSL )); then echo "Nếu chưa có Alacritty và font bên Windows: xem mục WSL trong README.md."; fi
