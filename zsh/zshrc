@@ -158,3 +158,9 @@ source ~/.config/tmux/status.zsh
 
 # Phần riêng của từng máy (mật khẩu, PATH, alias nội bộ), không đưa vào repo
 [[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local
+
+# WSL: bo tròn góc cửa sổ Alacritty (không viền) bên Windows, chạy ngầm khi mở cửa sổ mới
+if [[ -z $TMUX && -r /proc/sys/kernel/osrelease && $(</proc/sys/kernel/osrelease) == *[Mm]icrosoft* ]]; then
+    (cd /mnt/c && powershell.exe -NoProfile -ExecutionPolicy Bypass -File \
+        "$(wslpath -w ${${(%):-%x}:A:h:h}/windows/round-corners.ps1)" &>/dev/null &!)
+fi

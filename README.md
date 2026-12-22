@@ -45,7 +45,9 @@ Alacritty mở thẳng vào WSL, có sẵn màu và font. Đang mở sẵn thì 
 Lưu ý khi dùng WSL:
 
 - Config Alacritty bên Windows (`%APPDATA%\alacritty\alacritty.toml`) là **bản chép**, không phải symlink. Muốn đổi thì sửa `alacritty/alacritty.toml` trong repo rồi chạy `./install.sh --link-only`; sửa thẳng bên Windows sẽ bị ghi đè ở lần chạy sau (bản cũ được sao lưu trong `~/.dotfiles-backup/`).
-- Bản chép khác bản Linux hai chỗ: có viền cửa sổ, và tự chạy `wsl.exe` với distro đã chạy `install.sh`.
+- Bản chép khác bản Linux một chỗ: tự chạy `wsl.exe` với distro đã chạy `install.sh`.
+- Cửa sổ không viền nên Windows 11 không tự bo góc: mỗi lần mở cửa sổ mới, zsh chạy ngầm `windows/round-corners.ps1` để bo lại.
+- Kéo cửa sổ: cài [AltSnap](https://github.com/RamonUnch/AltSnap) (`winget install AltSnap.AltSnap`), giữ `Alt` + kéo chuột trái để di chuyển, `Alt` + kéo chuột phải để đổi cỡ.
 - Nếu script không tìm được thư mục AppData: chép tay file đó sang `%APPDATA%\alacritty\`, thêm vào cuối:
   ```toml
   [terminal.shell]
@@ -161,7 +163,7 @@ Dấu xong tự mất khi mở tab đó ra xem. Lệnh chạy dưới 5 giây th
 
 ### Alacritty (`alacritty/`)
 
-Bảng màu Claude, font JetBrainsMono Nerd Font cỡ 12, không viền cửa sổ (trên Windows thì có viền). `Ctrl-+` / `Ctrl--` / `Ctrl-0` chỉnh cỡ chữ, `F11` toàn màn hình.
+Bảng màu Claude, font JetBrainsMono Nerd Font cỡ 12, không viền cửa sổ. `Ctrl-+` / `Ctrl--` / `Ctrl-0` chỉnh cỡ chữ, `F11` toàn màn hình.
 
 ## Phần riêng của từng máy
 

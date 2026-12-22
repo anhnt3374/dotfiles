@@ -137,13 +137,13 @@ link zsh/p10k.zsh             .p10k.zsh
 
 if (( WSL )); then
     # Alacritty chạy bên Windows nên không dùng symlink được: chép config sang,
-    # thêm phần mở thẳng vào WSL và giữ viền cửa sổ để còn kéo, đóng được.
+    # thêm phần mở thẳng vào WSL.
     echo "== Alacritty trên Windows"
     cmd=$(command -v cmd.exe || echo /mnt/c/Windows/System32/cmd.exe)
     appdata=$(cd /mnt/c 2>/dev/null && "$cmd" /c 'echo %APPDATA%' 2>/dev/null </dev/null | tr -d '\r') || appdata=
     if [[ $appdata == ?:\\* ]]; then
         dst="$(wslpath -u "$appdata")/alacritty/alacritty.toml"
-        new=$(sed 's/^decorations = .*/decorations = "Full"/' "$REPO/alacritty/alacritty.toml"
+        new=$(cat "$REPO/alacritty/alacritty.toml"
               printf '\n# Mở thẳng vào WSL\n[terminal.shell]\nprogram = "wsl.exe"\nargs = ["-d", "%s", "--cd", "~"]\n' "$WSL_DISTRO_NAME")
         if [[ -f $dst && $(<"$dst") == "$new" ]]; then
             echo "  đã có    $dst"
