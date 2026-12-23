@@ -3,12 +3,20 @@
 zmodload zsh/datetime
 autoload -Uz add-zsh-hook
 
-# Agent: biết đang làm hay đang nghỉ (Claude báo chính xác qua hook).
+# Agent: biết đang làm hay đang nghỉ (Claude, Codex, agy báo chính xác qua hook).
 typeset -ga TMUX_ST_AGENTS=(claude codex agy aider kiro-cli muse pi hermes gemini opencode grok)
 # Chương trình tương tác: chỉ hiện tên, không tính là "đang chạy / xong".
 typeset -ga TMUX_ST_APPS=(nvim vim vi less more man htop btop top ssh lazygit tig fzf tmux watch sqlite3 psql mysql python python3 ipython node)
 # Lệnh ngắn hơn số giây này thì không báo xong.
 typeset -g TMUX_ST_MIN=5
+
+# Codex chạy qua server nền thì hook không biết mình thuộc pane nào, nên trong tmux chạy riêng từng pane.
+codex() {
+    case $1 in
+        ''|-*|resume|fork) command codex --no-daemon "$@" ;;
+        *) command codex "$@" ;;
+    esac
+}
 
 _tmux_st_preexec() {
     local -a w=(${(z)2}); local cmd st=run
@@ -23,7 +31,10 @@ _tmux_st_preexec() {
     done
     cmd=${${(Q)w[1]}:t}; cmd=${cmd//[^A-Za-z0-9._+-]/}
     if (( ${TMUX_ST_AGENTS[(Ie)$cmd]} )); then
-        st=agent; [[ $cmd == claude ]] && st=idle
+        # Có hook thì chờ hook báo. Codex vẫn đoán tới khi hook chạy, vì hook có thể chưa được duyệt.
+        st=agent
+        [[ $cmd == claude ]] && st=idle
+        [[ $cmd == agy ]] && grep -qs tmux/agent-state ~/.gemini/config/hooks.json && st=idle
     elif (( ${TMUX_ST_APPS[(Ie)$cmd]} )); then
         # `python x.py` là việc cần chờ, `python` không tham số thì không.
         [[ $cmd == (python|python3|node) && $#w -gt 1 ]] || st=app

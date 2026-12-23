@@ -1,6 +1,32 @@
 #!/bin/sh
-# Ghi trạng thái agent vào pane tmux. Được gọi từ hooks trong ~/.claude/settings.json.
-# Dùng: agent-state work|wait|done|fail|idle   hoặc   agent-state seen <window_id>
+# Ghi trạng thái agent vào pane tmux. Được gọi từ hook của Claude Code, Codex, agy.
+# Dùng: agent-state work|wait|done|fail|idle [tên agent, mặc định claude]
+#       agent-state agy                đọc sự kiện từ stdin
+#       agent-state seen <window_id>
+if [ "$1" = agy ]; then
+    # agy đòi hook trả về JSON; {} nghĩa là không can thiệp gì.
+    echo '{}'
+    # Bỏ qua agent con: chỉ agent chính mới quyết định trạng thái của pane.
+    st=$(jq -r '
+        if (.rootConversationId // .conversationId) != .conversationId then empty
+        elif .hookEventName != "Stop" then "work"
+        elif .terminationReason == "USER_CANCELED" then "idle"
+        elif .terminationReason == "ERROR" then "fail"
+        elif .fullyIdle == false then "work"
+        else "done" end' 2>/dev/null)
+    [ -n "$st" ] || exit 0
+    set -- "$st" agy
+fi
+if [ "$2" = codex ]; then
+    # Server nền của Codex phục vụ nhiều pane nhưng chỉ nhớ pane đầu tiên: bỏ qua kẻo ghi nhầm.
+    p=$PPID
+    while [ "${p:-0}" -gt 1 ]; do
+        case $(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null) in
+            *codex*" app-server "*) exit 0 ;;
+        esac
+        p=$(ps -o ppid= -p "$p" | tr -d ' ')
+    done
+fi
 [ -n "$TMUX" ] || exit 0
 if [ "$1" = seen ]; then
     # Đã mở tab ra xem: xóa dấu "xong". Agent còn mở thì về trạng thái nghỉ.
@@ -14,5 +40,5 @@ if [ "$1" = seen ]; then
 fi
 [ -n "$TMUX_PANE" ] || exit 0
 st=$1; [ "$st" = fail ] && st=afail
-tmux set -p -t "$TMUX_PANE" @st "$st" \; set -p -t "$TMUX_PANE" @cmd claude 2>/dev/null
+tmux set -p -t "$TMUX_PANE" @st "$st" \; set -p -t "$TMUX_PANE" @cmd "${2:-claude}" 2>/dev/null
 exit 0

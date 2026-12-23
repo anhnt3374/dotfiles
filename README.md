@@ -33,7 +33,7 @@ Mở Ubuntu:
 ```sh
 sudo apt update && sudo apt install -y git     # bỏ qua nếu đã có git
 git clone <url-repo> ~/dotfiles
-~/dotfiles/install.sh                          # thêm --claude-hooks nếu dùng Claude Code
+~/dotfiles/install.sh                          # thêm --claude-hooks --codex-hooks --agy-hooks nếu dùng agent đó
 ```
 
 Lần đầu mất vài phút và có hỏi mật khẩu sudo.
@@ -62,7 +62,7 @@ Lưu ý khi dùng WSL:
 ```sh
 sudo apt update && sudo apt install -y git     # bỏ qua nếu đã có git
 git clone <url-repo> ~/dotfiles
-~/dotfiles/install.sh                          # thêm --claude-hooks nếu dùng Claude Code
+~/dotfiles/install.sh                          # thêm --claude-hooks --codex-hooks --agy-hooks nếu dùng agent đó
 ```
 
 Đăng xuất rồi đăng nhập lại để zsh thành shell mặc định, mở Alacritty và gõ `tmux`.
@@ -92,6 +92,8 @@ echo $SHELL                   # kết thúc bằng /zsh
 | Tùy chọn | Việc |
 |---|---|
 | `--claude-hooks` | cho tab tmux hiện trạng thái Claude Code: thêm hook vào `~/.claude/settings.json`, giữ nguyên cấu hình khác |
+| `--codex-hooks` | như trên cho Codex (`~/.codex/hooks.json`); sau đó mở Codex, gõ `/hooks` để duyệt |
+| `--agy-hooks` | như trên cho Antigravity CLI (`~/.gemini/config/hooks.json`) |
 | `--link-only` | chỉ làm symlink và plugin zsh, không cài chương trình, không cần sudo |
 
 Clone vào thư mục nào cũng được, và script chạy lại nhiều lần được. Nếu chuyển repo sang chỗ khác sau khi cài thì chạy lại `install.sh`.
@@ -129,12 +131,13 @@ Prefix là `Ctrl-b`.
 
 | Phím | Việc |
 |---|---|
-| `Ctrl-b t` | mở tab mới, hỏi tên |
-| `Ctrl-b r` / `Ctrl-b w` | đổi tên / đóng tab |
+| `Ctrl-Shift-T` hoặc `Ctrl-b t` | mở tab mới, hỏi tên |
+| `Ctrl-Shift-R` / `Ctrl-Shift-W` hoặc `Ctrl-b r` / `Ctrl-b w` | đổi tên / đóng tab |
 | `Alt-1` … `Alt-9` | chuyển tab |
-| `Ctrl-b \|` / `Ctrl-b -` | chia pane trái phải / trên dưới |
+| `Ctrl-Shift-\` / `Ctrl-Shift--` hoặc `Ctrl-b \|` / `Ctrl-b -` | chia pane trái phải / trên dưới |
 | `Ctrl-h/j/k/l` | chuyển pane, đi xuyên qua Neovim |
-| `Ctrl-b z` | phóng to pane |
+| `Ctrl-Shift-mũi tên` | chỉnh kích thước pane |
+| `Ctrl-Shift-Z` hoặc `Ctrl-b z` | phóng to pane |
 | `Ctrl-b R` | nạp lại config |
 
 Mỗi tab hiện lệnh hoặc agent đang chạy trong đó:
@@ -149,7 +152,7 @@ Mỗi tab hiện lệnh hoặc agent đang chạy trong đó:
 
 Dấu xong tự mất khi mở tab đó ra xem. Lệnh chạy dưới 5 giây thì không báo.
 
-- Claude Code báo trạng thái chính xác nhờ hook (`--claude-hooks`). Các agent khác được đoán theo việc màn hình có đang thay đổi hay không.
+- Claude Code, Codex và agy báo trạng thái chính xác nhờ hook (`--claude-hooks`, `--codex-hooks`, `--agy-hooks`). Trong tmux, `codex` được tự thêm `--no-daemon` để hook ghi đúng pane. Riêng agy không có sự kiện chờ cấp quyền nên không hiện `?`. Các agent khác được đoán theo việc màn hình có đang thay đổi hay không.
 - Danh sách agent, danh sách chương trình và ngưỡng 5 giây nằm ở đầu `tmux/status.zsh`.
 
 ### zsh (`zsh/`)
@@ -163,7 +166,7 @@ Dấu xong tự mất khi mở tab đó ra xem. Lệnh chạy dưới 5 giây th
 
 ### Alacritty (`alacritty/`)
 
-Bảng màu Claude, font JetBrainsMono Nerd Font cỡ 12, không viền cửa sổ. `Ctrl-+` / `Ctrl--` / `Ctrl-0` chỉnh cỡ chữ, `F11` toàn màn hình, `Ctrl-Shift-M` thu nhỏ cửa sổ, `Ctrl-Shift-Q` đóng Alacritty.
+Bảng màu Claude, font JetBrainsMono Nerd Font cỡ 12, không viền cửa sổ. `Ctrl-+` / `Ctrl--` / `Ctrl-0` chỉnh cỡ chữ, `F11` phóng to cửa sổ (maximize), `Ctrl-Shift-M` thu nhỏ cửa sổ, `Ctrl-Shift-Q` đóng Alacritty.
 
 ## Phần riêng của từng máy
 

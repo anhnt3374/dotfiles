@@ -98,7 +98,16 @@ bindings = [
     { key = "Plus", mods = "Control", action = "IncreaseFontSize" },
     { key = "Minus", mods = "Control", action = "DecreaseFontSize" },
     { key = "Key0", mods = "Control", action = "ResetFontSize" },
-    { key = "F11", action = "ToggleFullscreen" },
+    { key = "F11", action = "ToggleMaximized" },
     { key = "M", mods = "Control|Shift", action = "Minimize" },
     { key = "Q", mods = "Control|Shift", action = "Quit" },
+
+    # Phím tắt tmux: gửi Ctrl+B (\u0002) + phím, xem tmux/tmux.conf
+    { key = "T", mods = "Control|Shift", chars = "\u0002t" },  # tab mới
+    { key = "W", mods = "Control|Shift", chars = "\u0002w" },  # đóng tab
+    { key = "R", mods = "Control|Shift", chars = "\u0002r" },  # đổi tên tab
+    { key = "Z", mods = "Control|Shift", chars = "\u0002z" },  # phóng to pane
+    # Giữ Shift thì \ thành | và - thành _
+    { key = "|", mods = "Control|Shift", chars = "\u0002|" },  # chia trái / phải
+    { key = "_", mods = "Control|Shift", chars = "\u0002-" },  # chia trên / dưới
 ]

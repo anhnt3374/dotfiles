@@ -6,17 +6,21 @@ set -euo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
-CLAUDE_HOOKS=0
+CLAUDE_HOOKS=0 CODEX_HOOKS=0 AGY_HOOKS=0
 PACKAGES=1
 
 for arg in "$@"; do
     case $arg in
         --claude-hooks) CLAUDE_HOOKS=1 ;;
+        --codex-hooks) CODEX_HOOKS=1 ;;
+        --agy-hooks) AGY_HOOKS=1 ;;
         --link-only) PACKAGES=0 ;;
         *)
-            echo "Dùng: ./install.sh [--link-only] [--claude-hooks]"
+            echo "Dùng: ./install.sh [--link-only] [--claude-hooks] [--codex-hooks] [--agy-hooks]"
             echo "  --link-only     chỉ tạo symlink và tải plugin zsh, không cài chương trình"
             echo "  --claude-hooks  thêm hook báo trạng thái Claude Code lên tab tmux"
+            echo "  --codex-hooks   như trên, cho Codex (sau đó gõ /hooks trong Codex để duyệt)"
+            echo "  --agy-hooks     như trên, cho Antigravity CLI (agy)"
             [[ $arg == -h || $arg == --help ]] && exit 0
             exit 1 ;;
     esac
@@ -190,26 +194,36 @@ if (( PACKAGES )); then
     echo "  $(find "$HOME/.local/share/nvim/site/parser" -name '*.so' | wc -l) parser"
 fi
 
-if (( CLAUDE_HOOKS )); then
-    echo "== Hook Claude Code"
+# add_hooks <tên> <file đích, tính từ $HOME> <file hook trong repo> <bộ lọc jq>
+add_hooks() {
+    local dst="$HOME/$2" merged cur='{}'
+    echo "== Hook $1"
     command -v jq >/dev/null || { echo "Cần cài jq trước."; exit 1; }
-    settings="$HOME/.claude/settings.json"
-    mkdir -p "$HOME/.claude"
-    [[ -s $settings ]] || echo '{}' > "$settings"
-    # Bỏ hook agent-state cũ rồi thêm lại, giữ nguyên mọi cấu hình khác.
-    merged=$(jq --slurpfile new "$REPO/claude/hooks.json" '
-        .hooks = (reduce ($new[0].hooks | to_entries[]) as $e (.hooks // {};
-            .[$e.key] = ([.[$e.key][]? | select(any(.hooks[]?; .command // "" | contains("tmux/agent-state")) | not)] + $e.value)))
-    ' "$settings")
-    if [[ $merged == "$(jq . "$settings")" ]]; then
-        echo "  đã có    ~/.claude/settings.json"
-    else
-        mkdir -p "$BACKUP/.claude"
-        cp -p "$settings" "$BACKUP/.claude/settings.json"
-        printf '%s\n' "$merged" > "$settings"
-        echo "  cập nhật ~/.claude/settings.json (bản cũ ở $BACKUP/.claude)"
+    mkdir -p "$(dirname "$dst")"
+    [[ ! -s $dst ]] || cur=$(jq . "$dst")
+    merged=$(jq --slurpfile new "$REPO/$3" "$4" <<<"$cur")
+    if [[ -s $dst && $merged == "$cur" ]]; then
+        echo "  đã có    ~/$2"
+        return
     fi
+    if [[ -s $dst ]]; then
+        mkdir -p "$BACKUP/$(dirname "$2")"
+        cp -p "$dst" "$BACKUP/$2"
+        echo "  bản cũ ở $BACKUP/$2"
+    fi
+    printf '%s\n' "$merged" > "$dst"
+    echo "  cập nhật ~/$2"
+}
+# Bỏ hook agent-state cũ rồi thêm lại, giữ nguyên mọi cấu hình khác.
+merge_hooks='.hooks = (reduce ($new[0].hooks | to_entries[]) as $e (.hooks // {};
+    .[$e.key] = ([.[$e.key][]? | select(any(.hooks[]?; .command // "" | contains("tmux/agent-state")) | not)] + $e.value)))'
+
+if (( CLAUDE_HOOKS )); then add_hooks "Claude Code" .claude/settings.json claude/hooks.json "$merge_hooks"; fi
+if (( CODEX_HOOKS )); then
+    add_hooks Codex .codex/hooks.json codex/hooks.json "$merge_hooks"
+    echo "  mở codex rồi gõ /hooks để duyệt, chưa duyệt thì hook không chạy"
 fi
+if (( AGY_HOOKS )); then add_hooks "Antigravity CLI" .gemini/config/hooks.json agy/hooks.json '. + $new[0]'; fi
 
 echo "== Kiểm tra"
 missing=0
