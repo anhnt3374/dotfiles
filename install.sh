@@ -6,21 +6,17 @@ set -euo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
-CLAUDE_HOOKS=0 CODEX_HOOKS=0 AGY_HOOKS=0
+HOOKS=1
 PACKAGES=1
 
 for arg in "$@"; do
     case $arg in
-        --claude-hooks) CLAUDE_HOOKS=1 ;;
-        --codex-hooks) CODEX_HOOKS=1 ;;
-        --agy-hooks) AGY_HOOKS=1 ;;
+        --no-hooks) HOOKS=0 ;;
         --link-only) PACKAGES=0 ;;
         *)
-            echo "Dùng: ./install.sh [--link-only] [--claude-hooks] [--codex-hooks] [--agy-hooks]"
+            echo "Dùng: ./install.sh [--link-only] [--no-hooks]"
             echo "  --link-only     chỉ tạo symlink và tải plugin zsh, không cài chương trình"
-            echo "  --claude-hooks  thêm hook báo trạng thái Claude Code lên tab tmux"
-            echo "  --codex-hooks   như trên, cho Codex (sau đó gõ /hooks trong Codex để duyệt)"
-            echo "  --agy-hooks     như trên, cho Antigravity CLI (agy)"
+            echo "  --no-hooks      không thêm hook báo trạng thái agent (Claude Code, Codex, agy) lên tab tmux"
             [[ $arg == -h || $arg == --help ]] && exit 0
             exit 1 ;;
     esac
@@ -198,7 +194,7 @@ fi
 add_hooks() {
     local dst="$HOME/$2" merged cur='{}'
     echo "== Hook $1"
-    command -v jq >/dev/null || { echo "Cần cài jq trước."; exit 1; }
+    have jq || { echo "  bỏ qua, cần cài jq trước"; return; }
     mkdir -p "$(dirname "$dst")"
     [[ ! -s $dst ]] || cur=$(jq . "$dst")
     merged=$(jq --slurpfile new "$REPO/$3" "$4" <<<"$cur")
@@ -218,12 +214,15 @@ add_hooks() {
 merge_hooks='.hooks = (reduce ($new[0].hooks | to_entries[]) as $e (.hooks // {};
     .[$e.key] = ([.[$e.key][]? | select(any(.hooks[]?; .command // "" | contains("tmux/agent-state")) | not)] + $e.value)))'
 
-if (( CLAUDE_HOOKS )); then add_hooks "Claude Code" .claude/settings.json claude/hooks.json "$merge_hooks"; fi
-if (( CODEX_HOOKS )); then
-    add_hooks Codex .codex/hooks.json codex/hooks.json "$merge_hooks"
-    echo "  mở codex rồi gõ /hooks để duyệt, chưa duyệt thì hook không chạy"
+# Máy có agent nào thì thêm hook cho agent đó.
+if (( HOOKS )); then
+    if have claude; then add_hooks "Claude Code" .claude/settings.json claude/hooks.json "$merge_hooks"; fi
+    if have codex; then
+        add_hooks Codex .codex/hooks.json codex/hooks.json "$merge_hooks"
+        echo "  nếu codex báo \"Hooks need review\" thì duyệt, chưa duyệt thì hook không chạy"
+    fi
+    if have agy; then add_hooks "Antigravity CLI" .gemini/config/hooks.json agy/hooks.json '. + $new[0]'; fi
 fi
-if (( AGY_HOOKS )); then add_hooks "Antigravity CLI" .gemini/config/hooks.json agy/hooks.json '. + $new[0]'; fi
 
 echo "== Kiểm tra"
 missing=0

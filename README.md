@@ -33,7 +33,7 @@ Mở Ubuntu:
 ```sh
 sudo apt update && sudo apt install -y git     # bỏ qua nếu đã có git
 git clone <url-repo> ~/dotfiles
-~/dotfiles/install.sh                          # thêm --claude-hooks --codex-hooks --agy-hooks nếu dùng agent đó
+~/dotfiles/install.sh
 ```
 
 Lần đầu mất vài phút và có hỏi mật khẩu sudo.
@@ -62,7 +62,7 @@ Lưu ý khi dùng WSL:
 ```sh
 sudo apt update && sudo apt install -y git     # bỏ qua nếu đã có git
 git clone <url-repo> ~/dotfiles
-~/dotfiles/install.sh                          # thêm --claude-hooks --codex-hooks --agy-hooks nếu dùng agent đó
+~/dotfiles/install.sh
 ```
 
 Đăng xuất rồi đăng nhập lại để zsh thành shell mặc định, mở Alacritty và gõ `tmux`.
@@ -91,9 +91,7 @@ echo $SHELL                   # kết thúc bằng /zsh
 
 | Tùy chọn | Việc |
 |---|---|
-| `--claude-hooks` | cho tab tmux hiện trạng thái Claude Code: thêm hook vào `~/.claude/settings.json`, giữ nguyên cấu hình khác |
-| `--codex-hooks` | như trên cho Codex (`~/.codex/hooks.json`); sau đó mở Codex, gõ `/hooks` để duyệt |
-| `--agy-hooks` | như trên cho Antigravity CLI (`~/.gemini/config/hooks.json`) |
+| `--no-hooks` | không thêm hook báo trạng thái agent. Mặc định máy có `claude`, `codex`, `agy` thì tự thêm hook cho cái đó (`~/.claude/settings.json`, `~/.codex/hooks.json`, `~/.gemini/config/hooks.json`), giữ nguyên cấu hình khác. Cài agent sau thì chạy lại script; với Codex phải duyệt hook khi nó hỏi |
 | `--link-only` | chỉ làm symlink và plugin zsh, không cài chương trình, không cần sudo |
 
 Clone vào thư mục nào cũng được, và script chạy lại nhiều lần được. Nếu chuyển repo sang chỗ khác sau khi cài thì chạy lại `install.sh`.
@@ -152,7 +150,7 @@ Mỗi tab hiện lệnh hoặc agent đang chạy trong đó:
 
 Dấu xong tự mất khi mở tab đó ra xem. Lệnh chạy dưới 5 giây thì không báo.
 
-- Claude Code, Codex và agy báo trạng thái chính xác nhờ hook (`--claude-hooks`, `--codex-hooks`, `--agy-hooks`). Trong tmux, `codex` được tự thêm `--no-daemon` để hook ghi đúng pane. Riêng agy không có sự kiện chờ cấp quyền nên không hiện `?`. Các agent khác được đoán theo việc màn hình có đang thay đổi hay không.
+- Claude Code, Codex và agy báo trạng thái chính xác nhờ hook, `install.sh` tự thêm. Trong tmux, `codex` được tự thêm `--no-daemon` để hook ghi đúng pane. Riêng agy không có sự kiện chờ cấp quyền nên không hiện `?`. Các agent khác được đoán theo việc màn hình có đang thay đổi hay không.
 - Danh sách agent, danh sách chương trình và ngưỡng 5 giây nằm ở đầu `tmux/status.zsh`.
 
 ### zsh (`zsh/`)
